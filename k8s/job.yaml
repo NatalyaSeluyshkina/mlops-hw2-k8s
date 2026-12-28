@@ -1,0 +1,43 @@
+# Puts the model on the volume. Skips the download when the file is already there and intact.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-download
+  labels: {app: model-download}
+spec:
+  backoffLimit: 5
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {app: model-download}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: download
+          image: mnist-oip:2.0.0
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, app.download_model]
+          env:
+            - name: MODEL_PATH
+              valueFrom:
+                configMapKeyRef: {name: inference-config, key: MODEL_PATH}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: inference-data

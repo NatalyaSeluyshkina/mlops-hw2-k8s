@@ -1,0 +1,59 @@
+# Test feature store: Redis without persistence, seeded from feature-db-init on every start.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feature-db
+  labels: {app: feature-db}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: feature-db}
+  template:
+    metadata:
+      labels: {app: feature-db}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: redis
+          image: redis:7.4.2-alpine
+          args: [--requirepass, $(DB_PASSWORD), --save, "", --appendonly, "no"]
+          ports:
+            - {name: redis, containerPort: 6379}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: inference-db, key: DB_PASSWORD}
+            - name: REDISCLI_AUTH  # lets redis-cli in this container log in
+              valueFrom:
+                secretKeyRef: {name: inference-db, key: DB_PASSWORD}
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - until redis-cli ping | grep -q PONG; do sleep 0.2; done; redis-cli < /seed/seed.redis
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test "$(redis-cli EXISTS image:1)" = 1']
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - {name: seed, mountPath: /seed, readOnly: true}
+      volumes:
+        - name: seed
+          configMap: {name: feature-db-init}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: feature-db
+spec:
+  selector: {app: feature-db}
+  ports:
+    - {name: redis, port: 6379, targetPort: redis}

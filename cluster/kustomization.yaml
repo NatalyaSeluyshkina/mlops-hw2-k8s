@@ -1,0 +1,9 @@
+# metrics-server v0.9.2 for the HPA. kind kubelets use self-signed certificates.
+resources:
+  - metrics-server.yaml
+patches:
+  - target: {kind: Deployment, name: metrics-server}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-insecure-tls

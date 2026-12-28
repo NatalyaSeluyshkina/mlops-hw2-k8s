@@ -1,0 +1,6 @@
+# One node on purpose: the ReadWriteOnce volume is shared by every replica on that node.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: mlops
+nodes:
+  - role: control-plane

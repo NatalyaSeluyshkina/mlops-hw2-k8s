@@ -1,0 +1,1 @@
+{"id": "example", "inputs": [{"name": "entity_id", "shape": [1], "datatype": "INT64", "data": [1]}]}

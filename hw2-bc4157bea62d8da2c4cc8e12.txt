@@ -1,0 +1,13 @@
+run id: bc4157bea62d8da2c4cc8e12
+ДЗ2 • natalyaseluyskina • попытка 1 • 2026-12-26T18:42:46Z
+PASS  2/2  Deployment, реплики и ресурсы
+PASS  2/2  Service, DNS и inference
+PASS  2/2  Пробы и восстановление реплик
+PASS  2/2  Загрузка и сохранность модели на PVC
+PASS  2/2  ConfigMap и смена имени модели
+PASS  1/1  Обновление и откат
+PASS  1/1  Масштабирование HPA
+PASS  1/1  База признаков и Secret
+Итого: 13 из 13 баллов
+Отправка отчёта в https://s3.twcstorage.ru/d572270e-6f16-487c-b6c3-65651a25091b/dz2result/natalyaseluyskina/1/bc4157bea62d8da2c4cc8e12/
+S3 подтвердил загрузку JSON и TXT
